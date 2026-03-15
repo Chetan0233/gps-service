@@ -1,7 +1,11 @@
 const express = require("express");
 const cors = require("cors");
+const client = require("prom-client");
 
 const app = express();
+const register = new client.Registry();
+
+client.collectDefaultMetrics({ register });
 
 app.use(cors());
 app.use(express.json());
@@ -28,6 +32,15 @@ app.get("/location", (req, res) => {
 
   res.json(classroomLocation);
 
+});
+
+app.get("/metrics", async (req, res) => {
+  try {
+    res.set("Content-Type", register.contentType);
+    res.end(await register.metrics());
+  } catch (err) {
+    res.status(500).end(err.message);
+  }
 });
 
 app.listen(3000, () => {
